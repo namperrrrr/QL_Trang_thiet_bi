@@ -8,6 +8,7 @@ use App\Controllers\EquipmentController;
 use App\Controllers\IntakeController;
 use App\Controllers\InventoryDirectoryController;
 use App\Controllers\LoginController;
+use App\Controllers\LoanController;
 use App\Controllers\ProfileController;
 
 return [
@@ -67,4 +68,21 @@ return [
     ]],
     'intake-confirm' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => IntakeController::change(true)]],
     'intake-cancel' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => IntakeController::change(false)]],
+    'loans' => ['access' => 'member', 'methods' => ['GET' => static fn () => LoanController::index('loans')]],
+    'loans-active' => ['access' => 'equipment-manager', 'methods' => ['GET' => static fn () => LoanController::index('loans-active')]],
+    'loans-overdue' => ['access' => 'equipment-manager', 'methods' => ['GET' => static fn () => LoanController::index('loans-overdue')]],
+    'loans-history' => ['access' => 'member', 'methods' => ['GET' => static fn () => LoanController::index('loans-history')]],
+    'loan-show' => ['access' => 'member', 'methods' => ['GET' => [LoanController::class, 'show']]],
+    'loan-create' => ['access' => 'teacher', 'methods' => [
+        'GET' => [LoanController::class, 'createForm'], 'POST' => [LoanController::class, 'create'],
+    ]],
+    'loan-edit' => ['access' => 'teacher', 'methods' => [
+        'GET' => [LoanController::class, 'editForm'], 'POST' => [LoanController::class, 'edit'],
+    ]],
+    'loan-picker' => ['access' => 'teacher', 'methods' => ['GET' => [LoanController::class, 'picker']]],
+    'loan-approve' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => LoanController::decide(true)]],
+    'loan-reject' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => LoanController::decide(false)]],
+    'loan-cancel' => ['access' => 'member', 'methods' => ['POST' => [LoanController::class, 'cancel']]],
+    'loan-handover' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => LoanController::inspect(false)]],
+    'loan-return' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => LoanController::inspect(true)]],
 ];

@@ -8,7 +8,7 @@ Xây dựng hệ thống quản lý trang thiết bị cho Trường THPT Tân T
 | --- | --- |
 | Quản lý người dùng | Giai đoạn 1, chờ nghiệm thu |
 | Quản lý trang thiết bị | Giai đoạn 2, chờ nghiệm thu |
-| Quản lý mượn trả thiết bị | Chờ phân tích |
+| Quản lý mượn trả thiết bị | Giai đoạn 3, chờ nghiệm thu |
 | Quản lý bảo trì và sửa chữa | Chờ phân tích |
 | Báo cáo và thống kê | Chờ phân tích |
 
@@ -31,3 +31,5 @@ Giai đoạn 0 và tiêu chí nghiệm thu được mô tả trong [phân tích 
 Giai đoạn 1 được mô tả trong [tài liệu module Quản lý người dùng](module-01-quan-ly-nguoi-dung.md).
 
 Giai đoạn 2 được mô tả trong [tài liệu module Quản lý trang thiết bị](module-02-quan-ly-trang-thiet-bi.md).
+
+Giai đoạn 3 được mô tả trong [tài liệu module Quản lý mượn trả](module-03-quan-ly-muon-tra.md).

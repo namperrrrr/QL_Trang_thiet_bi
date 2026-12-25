@@ -17,6 +17,10 @@
         <?php elseif (($page['section'] ?? '') === 'inventory'): ?>
             <link rel="stylesheet" href="assets/css/inventory.css">
             <script src="assets/js/inventory.js" defer></script>
+        <?php elseif (($page['section'] ?? '') === 'loans'): ?>
+            <link rel="stylesheet" href="assets/css/inventory.css">
+            <link rel="stylesheet" href="assets/css/loans.css">
+            <script src="assets/js/loans.js" defer></script>
         <?php elseif (($page['section'] ?? '') === 'users'): ?>
             <link rel="stylesheet" href="assets/css/users.css">
             <script src="assets/js/users.js" defer></script>

@@ -1,6 +1,6 @@
 # Quản lý trang thiết bị · Trường THPT Tân Trào
 
-Giai đoạn 2 bổ sung danh mục, phòng học, hồ sơ thiết bị và phiếu nhập trên nền xác thực, quản trị tài khoản của Giai đoạn 1. Dashboard đọc số liệu thiết bị từ MySQL.
+Giai đoạn 3 bổ sung đăng ký, duyệt, bàn giao, trả thiết bị và theo dõi quá hạn trên nền quản lý người dùng và trang thiết bị. Dashboard tiếp tục đọc trạng thái thiết bị thực từ MySQL.
 
 ## Yêu cầu
 
@@ -76,13 +76,25 @@ Giai đoạn 2 bổ sung danh mục, phòng học, hồ sơ thiết bị và phi
 
 3. Đăng nhập bằng Admin hoặc cán bộ thiết bị. Tạo hoặc kích hoạt ít nhất một phòng và một danh mục để bắt đầu đăng ký thiết bị hoặc lập phiếu nhập. Ảnh thiết bị được lưu trong `storage/equipment/` và mở qua tuyến có xác thực.
 
+## Cập nhật Giai đoạn 3
+
+1. Sau khi nhập SQL của Giai đoạn 1 và 2, chọn cơ sở dữ liệu `ql_trang_thiet_bi` trong phpMyAdmin và nhập [SQL Giai đoạn 3](database/module-03-loans.sql). Tệp tạo `phieumuon` và `chitietphieumuon` khi còn thiếu.
+2. Dùng thẻ **SQL** trong phpMyAdmin để cấp quyền cho tài khoản ứng dụng. Quyền `DELETE` trên chi tiết dùng khi thay danh sách thiết bị của phiếu đang chờ duyệt.
+
+   ```sql
+   GRANT SELECT, INSERT, UPDATE ON ql_trang_thiet_bi.phieumuon TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON ql_trang_thiet_bi.chitietphieumuon TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   ```
+
+3. Dùng tài khoản giáo viên đã đổi mật khẩu tạm để đăng ký mượn một thiết bị có bật **Cho phép mượn**. Dùng Admin hoặc cán bộ thiết bị để duyệt, bàn giao trong thời gian đã duyệt và xác nhận trả. Thời gian của ứng dụng và phiên kết nối MySQL sử dụng giờ Việt Nam.
+
 ## Cấu trúc thư mục
 
 ```text
 app/
   Controllers/      Điều phối yêu cầu
   Core/             Định tuyến, PDO, CSRF và hiển thị View
-  Models/           Truy vấn tài khoản, danh mục, thiết bị và phiếu nhập
+  Models/           Truy vấn tài khoản, thiết bị, phiếu nhập và phiếu mượn
   Support/          Hàm hỗ trợ cho View
   Views/            Bố cục, thành phần chung và các màn hình
   bootstrap.php     Nạp mã nguồn
@@ -103,5 +115,10 @@ scripts/            Lệnh CLI kiểm tra, cập nhật lược đồ và khởi
 | GET | `/index.php?route=users` | Quản lý tài khoản dành cho ADMIN |
 | GET | `/index.php?route=equipment` | Danh sách thiết bị cho cả ba vai trò |
 | GET | `/index.php?route=categories`, `/index.php?route=rooms`, `/index.php?route=intakes` | Danh mục, phòng và phiếu nhập cho ADMIN, CANBO |
+| GET, POST | `/index.php?route=loan-create` | Đăng ký mượn dành cho GIAOVIEN |
+| GET | `/index.php?route=loans`, `/index.php?route=loans-history` | Yêu cầu mượn và lịch sử theo quyền truy cập |
+| GET | `/index.php?route=loans-active`, `/index.php?route=loans-overdue` | Phiếu đang mượn và quá hạn cho ADMIN, CANBO |
+
+[Tài liệu module Quản lý mượn trả](docs/module-03-quan-ly-muon-tra.md) mô tả luồng trạng thái, kiểm tra lịch, phân quyền và kết quả bàn giao.
 
 Xem thêm [module Quản lý trang thiết bị](docs/module-02-quan-ly-trang-thiet-bi.md), [module Quản lý người dùng](docs/module-01-quan-ly-nguoi-dung.md), [quy tắc phát triển](AGENTS.md), [yêu cầu dự án](docs/yeu-cau.md) và [phân tích Giai đoạn 0](docs/phan-tich-giai-doan-0.md).

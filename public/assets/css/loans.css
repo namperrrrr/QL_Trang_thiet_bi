@@ -1,0 +1,39 @@
+.loan-table {
+    min-width: 900px;
+}
+
+.loan-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.loan-picker-row:last-child {
+    border-bottom: 0;
+}
+
+.loan-picker-row > .flex-grow-1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.loan-picker-row > .inventory-thumb {
+    flex: 0 0 44px;
+}
+
+[data-picker-pages]:not([hidden]) {
+    display: flex;
+}
+
+.loan-note {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.loan-timeline-event + .loan-timeline-event {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}

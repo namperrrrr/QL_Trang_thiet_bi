@@ -58,6 +58,10 @@ final class Router
             View::error(403, 'Bạn không có quyền truy cập', 'Chức năng này dành cho quản trị viên và cán bộ thiết bị.');
             return;
         }
+        if ($access === 'teacher' && !Auth::isTeacher($user)) {
+            View::error(403, 'Bạn không có quyền truy cập', 'Chức năng đăng ký mượn dành cho giáo viên.');
+            return;
+        }
 
         if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true) && !Csrf::accepts($_POST['_csrf'] ?? null)) {
             View::error(403, 'Không thể xác thực yêu cầu', 'Vui lòng tải lại trang và thử lại.');

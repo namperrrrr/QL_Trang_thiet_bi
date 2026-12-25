@@ -106,6 +106,17 @@ final class Equipment extends InventoryStore
                 || !in_array($status, self::MANUAL_STATUSES, true))) {
                 throw new DomainException('Không thể sửa thủ công tình trạng hiện tại của thiết bị.');
             }
+            $protectedChange = $status !== $current
+                || (int) $device['MaLoai'] !== $data['category'] || (int) $device['MaPhong'] !== $data['room']
+                || (int) $device['ChoPhepMuon'] !== $data['loanable'] || $device['MaQuanLy'] !== $data['code']
+                || $device['TenThietBi'] !== $data['name'] || $device['ThuongHieu'] !== $data['brand']
+                || $device['Model'] !== $data['model'] || $device['SoSerial'] !== $data['serial'];
+            if ($protectedChange && $current !== self::STOPPED) {
+                if ($current === self::BORROWED) {
+                    throw new DomainException('Không thể thay đổi thông tin mượn của thiết bị đang mượn.');
+                }
+                LoanSchedule::guardEquipment($id);
+            }
             InventoryDirectory::requireActive(
                 $current === self::STOPPED && (int) $device['MaLoai'] === $data['category'] ? [] : [$data['category']],
                 $current === self::STOPPED && (int) $device['MaPhong'] === $data['room'] ? [] : [$data['room']]
@@ -137,6 +148,7 @@ final class Equipment extends InventoryStore
             if ($device['TinhTrang'] === self::STOPPED) {
                 throw new DomainException('Thiết bị đã ngừng sử dụng.');
             }
+            LoanSchedule::guardEquipment($id);
 
             self::query(
                 'UPDATE thietbi SET TinhTrang = ?, ChoPhepMuon = 0, NgayCapNhat = CURRENT_TIMESTAMP WHERE MaThietBi = ?',

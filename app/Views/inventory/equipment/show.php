@@ -29,6 +29,9 @@ $facts = [
                     </form>
                 <?php endif; ?>
             </div>
+        <?php elseif (App\Core\Auth::isTeacher($currentUser) && (int) $device['ChoPhepMuon'] === 1
+            && in_array($device['TinhTrang'], [Equipment::READY, Equipment::BORROWED], true)): ?>
+            <a class="btn btn-primary" href="<?= e(route_url('loan-create', ['device' => $device['MaThietBi']])) ?>">Đăng ký mượn</a>
         <?php endif; ?>
     </div>
 </div>

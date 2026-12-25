@@ -60,6 +60,11 @@ final class Auth
         return $user !== null && in_array($user['MaDinhDanh'], [User::ADMIN, 'CANBO'], true);
     }
 
+    public static function isTeacher(?array $user): bool
+    {
+        return ($user['MaDinhDanh'] ?? null) === 'GIAOVIEN';
+    }
+
     private static function credential(string $hash): string
     {
         return hash('sha256', $hash);

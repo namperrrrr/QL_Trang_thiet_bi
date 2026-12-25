@@ -1,6 +1,5 @@
 <?php
 $modules = [
-    ['icon' => 'bi-arrow-left-right', 'label' => 'Quản lý mượn trả'],
     ['icon' => 'bi-tools', 'label' => 'Bảo trì và sửa chữa'],
     ['icon' => 'bi-bar-chart-line', 'label' => 'Báo cáo và thống kê'],
 ];
@@ -13,6 +12,12 @@ $inventoryLinks = ['equipment' => 'Danh sách trang thiết bị'];
 if (App\Core\Auth::canManageEquipment($currentUser)) {
     $inventoryLinks += ['categories' => 'Danh mục thiết bị', 'rooms' => 'Quản lý phòng học', 'intakes' => 'Nhập trang thiết bị'];
 }
+$loanLinks = App\Core\Auth::isTeacher($currentUser) ? ['loan-create' => 'Đăng ký mượn thiết bị'] : [];
+$loanLinks += ['loans' => 'Danh sách yêu cầu mượn'];
+if (App\Core\Auth::canManageEquipment($currentUser)) {
+    $loanLinks += ['loans-active' => 'Thiết bị đang mượn', 'loans-overdue' => 'Thiết bị quá hạn'];
+}
+$loanLinks += ['loans-history' => 'Lịch sử mượn trả'];
 ?>
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-labelledby="sidebar-title">
     <div class="sidebar-brand">
@@ -51,6 +56,24 @@ if (App\Core\Auth::canManageEquipment($currentUser)) {
                             <li>
                                 <a class="sidebar-link py-1<?= $activeInventoryLink ? ' sidebar-link-current' : '' ?>"
                                    href="<?= e(route_url($route)) ?>" <?= $activeInventoryLink ? 'aria-current="page"' : '' ?>>
+                                    <?= e($label) ?>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
+            <?php if ($inventoryReady): ?>
+                <li>
+                    <div class="sidebar-link">
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i><span>Quản lý mượn trả</span>
+                    </div>
+                    <ul class="list-unstyled ms-3 mb-2">
+                        <?php foreach ($loanLinks as $route => $label): ?>
+                            <?php $activeLoanLink = ($page['nav'] ?? '') === $route; ?>
+                            <li>
+                                <a class="sidebar-link py-1<?= $activeLoanLink ? ' sidebar-link-current' : '' ?>"
+                                   href="<?= e(route_url($route)) ?>" <?= $activeLoanLink ? 'aria-current="page"' : '' ?>>
                                     <?= e($label) ?>
                                 </a>
                             </li>
