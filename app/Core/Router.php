@@ -4,22 +4,25 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Models\User;
+
 final class Router
 {
-    /** @param array<string, array<string, callable(): void>> $routes */
+    /** @param array<string, array{access: string, methods: array<string, callable(): void>}> $routes */
     public function __construct(private array $routes)
     {
     }
 
     public function dispatch(string $method, mixed $route): void
     {
-        $handlers = is_string($route) ? ($this->routes[$route] ?? []) : [];
+        $entry = is_string($route) ? ($this->routes[$route] ?? null) : null;
 
-        if ($handlers === []) {
-            $this->renderError(404, 'Không tìm thấy trang', 'Vui lòng kiểm tra lại địa chỉ hoặc trở về bảng điều khiển.');
+        if ($entry === null) {
+            View::error(404, 'Không tìm thấy trang', 'Vui lòng kiểm tra lại địa chỉ hoặc trở về bảng điều khiển.');
             return;
         }
 
+        $handlers = $entry['methods'];
         $handler = $handlers[$method === 'HEAD' ? 'GET' : $method] ?? null;
 
         if ($handler === null) {
@@ -30,25 +33,37 @@ final class Router
             }
 
             header('Allow: ' . implode(', ', $allowed));
-            $this->renderError(405, 'Phương thức không được hỗ trợ', 'Vui lòng quay lại bảng điều khiển để tiếp tục.');
+            View::error(405, 'Phương thức không được hỗ trợ', 'Vui lòng quay lại bảng điều khiển để tiếp tục.');
+            return;
+        }
+
+        header('Cache-Control: no-store');
+        $access = $entry['access'];
+        $user = Auth::current();
+
+        if ($user === null && $access !== 'guest') {
+            redirect_to('login');
+        }
+        if ($user !== null && $access === 'guest') {
+            redirect_to((int) $user['BatBuocDoiMatKhau'] === 1 ? 'password' : 'dashboard');
+        }
+        if ($user !== null && (int) $user['BatBuocDoiMatKhau'] === 1 && $access !== 'session') {
+            redirect_to('password');
+        }
+        if ($access === 'admin' && $user['MaDinhDanh'] !== User::ADMIN) {
+            View::error(403, 'Bạn không có quyền truy cập', 'Chức năng này dành cho quản trị viên.');
+            return;
+        }
+        if ($access === 'equipment-manager' && !Auth::canManageEquipment($user)) {
+            View::error(403, 'Bạn không có quyền truy cập', 'Chức năng này dành cho quản trị viên và cán bộ thiết bị.');
             return;
         }
 
         if (!in_array($method, ['GET', 'HEAD', 'OPTIONS'], true) && !Csrf::accepts($_POST['_csrf'] ?? null)) {
-            $this->renderError(403, 'Không thể xác thực yêu cầu', 'Vui lòng tải lại trang và thử lại.');
+            View::error(403, 'Không thể xác thực yêu cầu', 'Vui lòng tải lại trang và thử lại.');
             return;
         }
 
         $handler();
-    }
-
-    private function renderError(int $status, string $title, string $message): void
-    {
-        http_response_code($status);
-        View::render('errors/status', [
-            'title' => $title,
-            'message' => $message,
-            'status' => $status,
-        ]);
     }
 }

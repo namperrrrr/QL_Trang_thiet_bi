@@ -1,80 +1,59 @@
 <?php
-$sample = $page['sample'];
-$activity = $sample['activity'];
-$statuses = $sample['statuses'];
+use App\Models\Equipment;
+
+$metrics = $page['metrics'];
+$categories = $page['categories'];
+$total = $metrics[0]['count'];
+$statuses = array_slice($metrics, 1);
 $statusChart = [
     'labels' => array_column($statuses, 'label'),
     'counts' => array_column($statuses, 'count'),
     'colors' => array_column($statuses, 'color'),
 ];
-$metrics = [
-    ['label' => 'Tổng thiết bị', 'count' => $sample['total'], 'tone' => 'navy', 'icon' => 'bi-box-seam'],
-    ...$statuses,
-];
+$categoryChart = ['labels' => array_column($categories, 'TenLoai'), 'counts' => array_column($categories, 'n')];
 ?>
 <section class="dashboard-hero" aria-labelledby="dashboard-title">
     <div>
         <p class="hero-school">Trường THPT Tân Trào</p>
         <h1 id="dashboard-title">Bảng điều khiển</h1>
-        <p class="hero-description">Theo dõi tình trạng thiết bị và hoạt động mượn trả.</p>
+        <p class="hero-description">Theo dõi tình trạng trang thiết bị của nhà trường.</p>
     </div>
-    <span class="sample-badge"><i class="bi bi-info-circle" aria-hidden="true"></i> Dữ liệu mẫu</span>
+    <a class="btn btn-light btn-sm flex-shrink-0" href="<?= e(route_url('equipment')) ?>">Xem thiết bị</a>
 </section>
 
-<section aria-labelledby="metrics-title">
-    <h2 id="metrics-title" class="visually-hidden">Chỉ số thiết bị mẫu</h2>
-    <div class="row g-3 g-xl-4">
-        <?php foreach ($metrics as $metric): ?>
-            <div class="col-6 col-xl-3">
-                <div class="surface metric-card">
-                    <span class="metric-icon tone-<?= e($metric['tone']) ?>">
-                        <i class="bi <?= e($metric['icon']) ?>" aria-hidden="true"></i>
-                    </span>
-                    <div>
-                        <p class="metric-label"><?= e($metric['label']) ?></p>
-                        <p class="metric-value"><?= e($metric['count']) ?></p>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach; ?>
-    </div>
-</section>
+<?php require $views . '/inventory/partials/metrics.php'; ?>
 
 <div class="row g-3 g-xl-4 charts-row">
     <div class="col-lg-7">
-        <section class="surface chart-card h-100" aria-labelledby="activity-title">
+        <section class="surface chart-card h-100" aria-labelledby="category-title">
             <div class="section-heading">
                 <div>
-                    <h2 id="activity-title">Hoạt động mượn trả</h2>
-                    <p>Lượt mượn và trả theo tháng đầu năm 2026</p>
+                    <h2 id="category-title">Thiết bị theo danh mục</h2>
+                    <p>Tối đa 8 danh mục có nhiều thiết bị nhất</p>
                 </div>
-                <span class="section-icon tone-blue"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span>
+                <span class="section-icon tone-blue"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
             </div>
-            <div class="chart-legend activity-legend" aria-hidden="true">
-                <span><span class="legend-dot legend-borrowed"></span> Mượn</span>
-                <span><span class="legend-dot legend-returned"></span> Trả</span>
-            </div>
-            <div class="activity-plot" data-plot>
-                <canvas id="activity-chart" aria-hidden="true"
-                        data-chart="<?= e(json_encode($activity, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>"></canvas>
-                <p class="chart-fallback" data-chart-fallback>Biểu đồ chưa hiển thị. Số liệu có trong bảng bên dưới.</p>
-            </div>
-            <details class="chart-details">
-                <summary>Xem số liệu theo tháng</summary>
-                <table class="table table-sm data-table mb-0">
-                    <caption class="visually-hidden">Lượt mượn và trả theo tháng, dữ liệu mẫu</caption>
-                    <thead><tr><th scope="col">Tháng</th><th scope="col">Mượn</th><th scope="col">Trả</th></tr></thead>
-                    <tbody>
-                        <?php foreach ($activity['months'] as $index => $month): ?>
-                            <tr>
-                                <th scope="row"><?= e($month) ?></th>
-                                <td><?= e($activity['borrowed'][$index]) ?></td>
-                                <td><?= e($activity['returned'][$index]) ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </details>
+            <?php if ($categories === []): ?>
+                <p class="text-secondary my-4">Chưa có thiết bị để tổng hợp theo danh mục.</p>
+            <?php else: ?>
+                <div class="activity-plot mt-3" data-plot>
+                    <canvas id="category-chart" aria-hidden="true"
+                            data-chart="<?= e(json_encode($categoryChart, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>"></canvas>
+                    <p class="chart-fallback" data-chart-fallback>Biểu đồ chưa hiển thị. Xem số liệu trong bảng bên dưới.</p>
+                </div>
+                <details class="chart-details">
+                    <summary>Xem số liệu theo danh mục</summary>
+                    <table class="table table-sm data-table mb-0">
+                        <caption class="visually-hidden">Số lượng thiết bị theo danh mục</caption>
+                        <thead><tr><th scope="col">Danh mục</th><th scope="col">Thiết bị</th></tr></thead>
+                        <tbody>
+                            <?php foreach ($categories as $category): ?>
+                                <tr><th scope="row"><?= e($category['TenLoai']) ?></th><td><?= e($category['n']) ?></td></tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </details>
+            <?php endif; ?>
         </section>
     </div>
     <div class="col-lg-5">
@@ -87,17 +66,16 @@ $metrics = [
                 <span class="section-icon tone-blue"><i class="bi bi-pie-chart" aria-hidden="true"></i></span>
             </div>
             <div class="status-plot" data-plot>
-                <canvas id="status-chart" aria-hidden="true"
-                        data-chart="<?= e(json_encode($statusChart, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>"></canvas>
-                <div class="status-total">
-                    <strong><?= e($sample['total']) ?></strong>
-                    <span>Tổng thiết bị</span>
-                </div>
+                <?php if ($total > 0): ?>
+                    <canvas id="status-chart" aria-hidden="true"
+                            data-chart="<?= e(json_encode($statusChart, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)) ?>"></canvas>
+                <?php endif; ?>
+                <div class="status-total"><strong><?= e($total) ?></strong><span>Tổng thiết bị</span></div>
             </div>
             <ul class="list-unstyled status-legend mb-0">
                 <?php foreach ($statuses as $status): ?>
                     <li>
-                        <span><span class="legend-dot legend-<?= e($status['tone']) ?>" aria-hidden="true"></span> <?= e($status['label']) ?></span>
+                        <span><span class="legend-dot" style="background-color: <?= e($status['color']) ?>" aria-hidden="true"></span> <?= e($status['label']) ?></span>
                         <strong><?= e($status['count']) ?></strong>
                     </li>
                 <?php endforeach; ?>
@@ -108,34 +86,31 @@ $metrics = [
 
 <section class="surface recent-card" aria-labelledby="recent-title">
     <div class="section-heading">
-        <div>
-            <h2 id="recent-title">Mượn trả gần đây</h2>
-            <p>Phiếu mượn minh họa trong tháng 6/2026</p>
-        </div>
+        <h2 id="recent-title">Hồ sơ thiết bị mới ghi nhận</h2>
         <span class="section-icon tone-blue"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
     </div>
-    <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng phiếu mượn mẫu">
+    <div class="table-responsive" tabindex="0" role="region" aria-labelledby="recent-title">
         <table class="table data-table mb-0">
-            <caption class="visually-hidden">Danh sách phiếu mượn, dữ liệu mẫu</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Mã phiếu</th>
-                    <th scope="col">Thiết bị</th>
-                    <th scope="col">Tổ chuyên môn</th>
-                    <th scope="col">Ngày mượn</th>
-                    <th scope="col">Trạng thái</th>
-                </tr>
-            </thead>
+            <thead><tr>
+                <th scope="col">Mã quản lý</th><th scope="col">Thiết bị</th><th scope="col">Danh mục</th>
+                <th scope="col">Phòng học</th><th scope="col">Tình trạng</th>
+            </tr></thead>
             <tbody>
-                <?php foreach ($sample['recent'] as $record): ?>
+                <?php foreach ($page['recent'] as $record): ?>
+                    <?php $status = Equipment::STATUSES[$record['TinhTrang']]; ?>
                     <tr>
-                        <th scope="row"><?= e($record['code']) ?></th>
-                        <td><?= e($record['equipment']) ?></td>
-                        <td><?= e($record['group']) ?></td>
-                        <td><?= e($record['date']) ?></td>
-                        <td><span class="record-status tone-<?= e($record['tone']) ?>"><?= e($record['status']) ?></span></td>
+                        <th scope="row">
+                            <a href="<?= e(route_url('equipment-show', ['id' => $record['MaThietBi']])) ?>"><?= e($record['MaQuanLy']) ?></a>
+                        </th>
+                        <td><?= e($record['TenThietBi']) ?></td>
+                        <td><?= e($record['TenLoai']) ?></td>
+                        <td><?= e($record['KyHieuPhong']) ?></td>
+                        <td><span class="record-status tone-<?= e($status['tone']) ?>"><?= e($status['label']) ?></span></td>
                     </tr>
                 <?php endforeach; ?>
+                <?php if ($page['recent'] === []): ?>
+                    <tr><td colspan="5" class="text-center text-secondary py-4">Chưa có hồ sơ thiết bị.</td></tr>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>

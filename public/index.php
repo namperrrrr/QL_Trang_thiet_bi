@@ -26,10 +26,5 @@ try {
         $error->getFile(),
         $error->getLine()
     ));
-    http_response_code(500);
-    View::render('errors/status', [
-        'title' => 'Có lỗi khi tải trang',
-        'message' => 'Vui lòng thử lại sau.',
-        'status' => 500,
-    ]);
+    View::error(500, 'Có lỗi khi tải trang', 'Vui lòng thử lại sau.');
 }

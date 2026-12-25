@@ -4,79 +4,67 @@ if (typeof window.Chart === 'function') {
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.color = '#51617c';
 
-    const activityCanvas = document.getElementById('activity-chart');
-    const activity = JSON.parse(activityCanvas.dataset.chart);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const options = {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: reducedMotion ? false : { duration: 500 },
+        plugins: { legend: { display: false } },
+    };
 
-    new Chart(activityCanvas, {
-        type: 'line',
-        data: {
-            labels: activity.months,
-            datasets: [
-                {
-                    label: 'Mượn',
-                    data: activity.borrowed,
-                    borderColor: '#285de0',
-                    backgroundColor: 'rgba(40, 93, 224, 0.08)',
-                    fill: true,
-                    tension: 0.3,
-                    pointRadius: 3,
-                },
-                {
-                    label: 'Trả',
-                    data: activity.returned,
-                    borderColor: '#0d8b6f',
-                    backgroundColor: '#0d8b6f',
-                    borderDash: [5, 4],
-                    tension: 0.3,
-                    pointRadius: 3,
-                },
-            ],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: reducedMotion ? false : { duration: 500 },
-            interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { display: false } },
-            scales: {
-                x: { grid: { display: false } },
-                y: {
-                    beginAtZero: true,
-                    grid: { color: '#e7edf6' },
-                    ticks: { precision: 0, maxTicksLimit: 5 },
+    const categoryCanvas = document.getElementById('category-chart');
+    if (categoryCanvas) {
+        const categories = JSON.parse(categoryCanvas.dataset.chart);
+
+        new Chart(categoryCanvas, {
+            type: 'bar',
+            data: {
+                labels: categories.labels,
+                datasets: [{ label: 'Thiết bị', data: categories.counts, backgroundColor: '#285de0', borderRadius: 4 }],
+            },
+            options: {
+                ...options,
+                indexAxis: 'y',
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 } },
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            callback(value) {
+                                const label = this.getLabelForValue(value);
+                                const max = window.innerWidth < 576 ? 16 : 30;
+                                return label.length > max ? label.slice(0, max - 1) + '…' : label;
+                            },
+                        },
+                    },
                 },
             },
-        },
-    });
+        });
 
-    const activityPlot = activityCanvas.closest('[data-plot]');
-    activityPlot.dataset.ready = 'true';
-    activityPlot.querySelector('[data-chart-fallback]').hidden = true;
+        const plot = categoryCanvas.closest('[data-plot]');
+        plot.dataset.ready = 'true';
+        plot.querySelector('[data-chart-fallback]').hidden = true;
+    }
 
     const statusCanvas = document.getElementById('status-chart');
-    const statuses = JSON.parse(statusCanvas.dataset.chart);
+    if (statusCanvas) {
+        const statuses = JSON.parse(statusCanvas.dataset.chart);
 
-    new Chart(statusCanvas, {
-        type: 'doughnut',
-        data: {
-            labels: statuses.labels,
-            datasets: [{
-                data: statuses.counts,
-                backgroundColor: statuses.colors,
-                borderColor: '#ffffff',
-                borderWidth: 3,
-                borderRadius: 4,
-            }],
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: reducedMotion ? false : { duration: 500 },
-            cutout: '73%',
-            plugins: { legend: { display: false } },
-        },
-    });
+        new Chart(statusCanvas, {
+            type: 'doughnut',
+            data: {
+                labels: statuses.labels,
+                datasets: [{
+                    data: statuses.counts,
+                    backgroundColor: statuses.colors,
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    borderRadius: 4,
+                }],
+            },
+            options: { ...options, cutout: '73%' },
+        });
 
-    statusCanvas.closest('[data-plot]').dataset.ready = 'true';
+        statusCanvas.closest('[data-plot]').dataset.ready = 'true';
+    }
 }

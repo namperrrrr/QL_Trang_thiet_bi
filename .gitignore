@@ -1,1 +1,4 @@
 /config/database.local.php
+/config/database.migration.local.php
+/storage/*
+!/storage/.htaccess

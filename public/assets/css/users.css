@@ -1,0 +1,15 @@
+.users-table {
+    min-width: 940px;
+}
+
+.users-table th, .users-table td {
+    padding: 0.7rem 0.55rem;
+}
+
+.users-table tbody th, .users-table tbody td {
+    max-width: 12rem;
+}
+
+.users-form {
+    max-width: 50rem;
+}

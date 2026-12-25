@@ -2,7 +2,7 @@
 
 ## Mục tiêu
 
-Tạo nền PHP MVC có thể chạy trên XAMPP, kết nối MySQL qua PDO và dùng chung giao diện tiếng Việt cho các module sau.
+Tạo nền PHP MVC chạy trên Laragon, kết nối MySQL qua PDO và dùng chung giao diện tiếng Việt cho các module sau.
 
 ## Kế hoạch triển khai
 
@@ -11,7 +11,7 @@ Tạo nền PHP MVC có thể chạy trên XAMPP, kết nối MySQL qua PDO và 
 3. Dựng bố cục Dashboard chung với Sidebar, Header, Footer và menu thu gọn trên màn hình nhỏ.
 4. Tạo Dashboard với số liệu mẫu, hai biểu đồ Chart.js và bảng phiếu mượn minh họa.
 5. Tạo giao diện đăng nhập xem trước có thao tác hiện và ẩn mật khẩu.
-6. Ghi quy tắc phát triển, hướng dẫn XAMPP và kiểm tra các trang, tài nguyên và cấu hình PDO.
+6. Ghi quy tắc phát triển, hướng dẫn Laragon và kiểm tra các trang, tài nguyên và cấu hình PDO.
 
 ## Phạm vi kỹ thuật
 
@@ -30,4 +30,4 @@ Tạo nền PHP MVC có thể chạy trên XAMPP, kết nối MySQL qua PDO và 
 | Đăng nhập | Các trường tiếng Việt, nút hiện và ẩn mật khẩu, liên kết quay lại và nút gửi ở trạng thái vô hiệu hóa |
 | Định tuyến | Hai tuyến đọc phản hồi thành công, tuyến lạ trả 404 và POST chưa đăng ký trả 405 |
 | MySQL | Lệnh CLI xác nhận kết nối được và thực thi prepared statement khi có máy chủ MySQL đã cấu hình |
-| Tài liệu | Có hướng dẫn chạy trên XAMPP, quy tắc dự án và phạm vi Giai đoạn 0 |
+| Tài liệu | Có hướng dẫn chạy trên Laragon, quy tắc dự án và phạm vi Giai đoạn 0 |

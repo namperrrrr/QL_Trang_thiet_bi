@@ -1,62 +1,80 @@
 # Quản lý trang thiết bị · Trường THPT Tân Trào
 
-Giai đoạn 0 cung cấp Dashboard tiếng Việt với dữ liệu mẫu, giao diện xem trước đăng nhập và nền PHP MVC. Hai trang xem trước chạy ngay sau khi Apache phục vụ thư mục `public/`. Có thể cấu hình MySQL và kiểm tra PDO độc lập.
+Giai đoạn 2 bổ sung danh mục, phòng học, hồ sơ thiết bị và phiếu nhập trên nền xác thực, quản trị tài khoản của Giai đoạn 1. Dashboard đọc số liệu thiết bị từ MySQL.
 
 ## Yêu cầu
 
-- XAMPP trên Windows với Apache và PHP 8.2 trở lên.
-- PHP bật phần mở rộng `pdo_mysql` để kiểm tra kết nối.
-- MySQL Server có thể truy cập từ PHP. XAMPP đi kèm MariaDB, vì vậy hãy dùng máy chủ MySQL riêng để đáp ứng yêu cầu của dự án. [Tài liệu XAMPP cho Windows](https://www.apachefriends.org/faq_windows.html)
+- Laragon trên Windows với Apache, MySQL và PHP 8.2 trở lên.
+- PHP bật `pdo_mysql` cho MySQL và `fileinfo` để kiểm tra ảnh đại diện. Apache cần quyền ghi vào thư mục `storage/` của dự án, nằm ngoài web root.
+- Dùng phpMyAdmin để tạo cơ sở dữ liệu, chạy SQL và xem dữ liệu trên máy chủ MySQL của Laragon.
 - Bootstrap 5.3.8, Bootstrap Icons 1.13.1 và Chart.js 4.5.1 đã được lưu trong `public/assets/vendor/`. Giao diện chạy ngoại tuyến.
 
-## Chạy với XAMPP
+## Chạy với Laragon
 
-1. Đặt thư mục dự án ở vị trí Apache có thể đọc. Ví dụ dưới đây dùng `C:/laragon/www/QL_Trang_thiet_bi` và giả định XAMPP được cài tại `C:/xampp`. Điều chỉnh hai đường dẫn theo máy của bạn.
-2. Trong `C:/xampp/apache/conf/httpd.conf`, kiểm tra dòng `Include conf/extra/httpd-vhosts.conf` đã được bật. Thêm khối bên dưới vào `C:/xampp/apache/conf/extra/httpd-vhosts.conf`. Nếu cổng 8080 đang được sử dụng, chọn một cổng trống và thay cổng ở cả hai dòng đầu.
-
-   ```apache
-   Listen 127.0.0.1:8080
-   <VirtualHost 127.0.0.1:8080>
-       ServerName localhost
-       DocumentRoot "C:/laragon/www/QL_Trang_thiet_bi/public"
-       <Directory "C:/laragon/www/QL_Trang_thiet_bi/public">
-           Require local
-           AllowOverride None
-           Options -Indexes
-           DirectoryIndex index.php
-       </Directory>
-   </VirtualHost>
-   ```
-
-3. Khởi động hoặc khởi động lại Apache trong XAMPP Control Panel.
-4. Mở [Dashboard](http://127.0.0.1:8080/) hoặc [giao diện đăng nhập](http://127.0.0.1:8080/index.php?route=login). Nút gửi đăng nhập bị vô hiệu hóa trong bản xem trước.
+1. Mở Laragon và chọn **Start All** để chạy Apache và MySQL.
+2. Dự án nằm tại `C:/laragon/www/QL_Trang_thiet_bi`. Virtual host hiện có tại `C:/laragon/etc/apache2/sites-enabled/auto.QL_Trang_thiet_bi.test.conf` đã trỏ `DocumentRoot` và khối `<Directory>` vào `C:/laragon/www/QL_Trang_thiet_bi/public`. Khi cấu hình lại trên máy khác, giữ hai đường dẫn cùng trỏ vào `public/`. Khi chỉnh tệp do Laragon tạo, bỏ tiền tố `auto.` khỏi tên tệp để Laragon giữ cấu hình sau khi tải lại. [Tài liệu Virtual Hosts của Laragon](https://laragon.org/docs/pretty-urls)
+3. Mở [phpMyAdmin](http://localhost/phpmyadmin/) để cấu hình MySQL theo phần dưới. Sau khi nhập SQL và khởi tạo tài khoản ứng dụng, mở [trang đăng nhập](http://QL_Trang_thiet_bi.test/).
 
 ## Cấu hình và kiểm tra MySQL
 
-1. Khởi động máy chủ MySQL. Dùng tài khoản quản trị MySQL để chạy SQL bên dưới. Thay `MAT_KHAU_CUC_BO_CUA_BAN` bằng mật khẩu riêng trước khi chạy. Tài khoản ứng dụng ở ví dụ này có quyền đọc cơ sở dữ liệu trống phục vụ kiểm tra kết nối.
+1. Đăng nhập phpMyAdmin bằng tài khoản quản trị MySQL của Laragon. Mở thẻ **SQL** để tạo cơ sở dữ liệu và tài khoản kết nối ứng dụng. Bỏ qua lệnh `CREATE USER` nếu tài khoản này đã có. Thay `MAT_KHAU_CUC_BO_CUA_BAN` bằng mật khẩu riêng.
 
    ```sql
    CREATE DATABASE IF NOT EXISTS ql_trang_thiet_bi
        CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
    CREATE USER 'ql_trang_thiet_bi_app'@'127.0.0.1'
        IDENTIFIED BY 'MAT_KHAU_CUC_BO_CUA_BAN';
-   GRANT SELECT ON ql_trang_thiet_bi.* TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
    ```
 
-2. Mở PowerShell tại thư mục dự án và tạo cấu hình cục bộ.
+2. Nếu chưa có cấu hình cục bộ, mở PowerShell tại thư mục dự án và tạo từ tệp mẫu.
 
    ```powershell
    Copy-Item config/database.example.php config/database.local.php
    ```
 
-3. Cập nhật `host`, `port`, `name`, `user` và `password` trong `config/database.local.php` cho khớp với MySQL. Nếu MySQL dùng cổng 3306, giữ dịch vụ MariaDB của XAMPP ở trạng thái dừng để tránh trùng cổng.
-4. Kiểm tra `extension=pdo_mysql` trong `C:/xampp/php/php.ini`, sau đó chạy lệnh bên dưới tại gốc dự án.
+3. Cập nhật `host`, `port`, `name`, `user` và `password` trong `config/database.local.php` cho khớp MySQL đang chạy trong Laragon. Tệp mẫu dùng `127.0.0.1:3306`.
+4. Trong Terminal của Laragon, dùng `php --ini` để xem tệp cấu hình đang nạp và kiểm tra `pdo_mysql`, `fileinfo` bằng `php -m`.
+
+## Cấu trúc và tài khoản Giai đoạn 1
+
+1. Với cơ sở dữ liệu mới, chọn `ql_trang_thiet_bi` trong phpMyAdmin rồi dùng thẻ **Nhập (Import)** để nạp [tệp SQL Giai đoạn 1](database/module-01-users.sql). Với cơ sở dữ liệu đã có bảng người dùng, tạo `config/database.migration.local.php` từ tệp mẫu và điền tài khoản MySQL có quyền thay đổi lược đồ. Chạy lệnh sau trong Terminal của Laragon tại thư mục dự án.
 
    ```powershell
-   & 'C:/xampp/php/php.exe' scripts/check-database.php
+   php scripts/init-users.php migrate config/database.migration.local.php
    ```
 
-   Khi cấu hình đúng, lệnh báo kết nối PDO và thực thi prepared statement thành công. Xem [tài liệu PDO MySQL](https://www.php.net/manual/en/ref.pdo-mysql.php) để tra cứu driver.
+   Lệnh dùng [file SQL Giai đoạn 1](database/module-01-users.sql). Có thể chạy lại để thêm phần còn thiếu và giữ tài khoản đã có. Khi cập nhật bảng cũ, lệnh bổ sung các cột tùy chọn và ràng buộc tương thích. Nếu gặp cột bắt buộc chưa có, lược đồ không tương thích hoặc dữ liệu trùng cản trở thêm khóa, lệnh báo lỗi để người quản trị xử lý dữ liệu hiện có rồi chạy lại.
+
+2. Sau khi tạo bảng, dùng thẻ **SQL** trong phpMyAdmin để cấp quyền đọc và ghi cho tài khoản ứng dụng. `UPDATE` trên bảng vai trò cho phép khóa bản ghi ADMIN trong giao dịch bảo vệ Admin cuối cùng.
+
+   ```sql
+   GRANT SELECT, INSERT, UPDATE ON ql_trang_thiet_bi.nguoidung TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   GRANT SELECT, UPDATE ON ql_trang_thiet_bi.vaitro TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   ```
+
+3. Trong Terminal của Laragon, chạy `php scripts/check-database.php` để kiểm tra PDO. Sau đó chọn **một** lệnh khởi tạo trong bảng.
+
+   | Mục đích | Lệnh |
+   | --- | --- |
+   | Tạo ba tài khoản mẫu để kiểm thử | `php scripts/init-users.php demo` |
+   | Tạo Admin đầu tiên cho cơ sở dữ liệu vận hành | `php scripts/init-users.php admin quantri` |
+
+   Hai lệnh khởi tạo tài khoản in mật khẩu tạm ngẫu nhiên của các tài khoản vừa tạo. Lấy thông tin trong cửa sổ lệnh và chuyển riêng cho chủ tài khoản. Git bỏ qua các tệp cấu hình kết nối cục bộ và dữ liệu tải lên.
+
+## Cập nhật Giai đoạn 2
+
+1. Sau khi đã có `vaitro` và `nguoidung`, chọn cơ sở dữ liệu `ql_trang_thiet_bi` trong phpMyAdmin và nhập [SQL Giai đoạn 2](database/module-02-equipment.sql) bằng thẻ **Nhập (Import)**. Tệp tạo năm bảng và bổ sung các danh mục mẫu còn thiếu. Có thể nhập lại để cập nhật môi trường thử nghiệm.
+2. Chạy các lệnh cấp quyền sau trong thẻ **SQL** bằng tài khoản quản trị MySQL. Quyền `DELETE` của ứng dụng chỉ áp dụng cho các dòng chưa liên kết khi lưu lại phiếu nháp.
+
+   ```sql
+   GRANT SELECT, INSERT, UPDATE ON ql_trang_thiet_bi.loaithietbi TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   GRANT SELECT, INSERT, UPDATE ON ql_trang_thiet_bi.phonghoc TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   GRANT SELECT, INSERT, UPDATE ON ql_trang_thiet_bi.thietbi TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   GRANT SELECT, INSERT, UPDATE ON ql_trang_thiet_bi.phieunhap TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   GRANT SELECT, INSERT, UPDATE, DELETE ON ql_trang_thiet_bi.chitietphieunhap TO 'ql_trang_thiet_bi_app'@'127.0.0.1';
+   ```
+
+3. Đăng nhập bằng Admin hoặc cán bộ thiết bị. Tạo hoặc kích hoạt ít nhất một phòng và một danh mục để bắt đầu đăng ký thiết bị hoặc lập phiếu nhập. Ảnh thiết bị được lưu trong `storage/equipment/` và mở qua tuyến có xác thực.
 
 ## Cấu trúc thư mục
 
@@ -64,20 +82,26 @@ Giai đoạn 0 cung cấp Dashboard tiếng Việt với dữ liệu mẫu, giao
 app/
   Controllers/      Điều phối yêu cầu
   Core/             Định tuyến, PDO, CSRF và hiển thị View
-  Models/           Nguồn dữ liệu mẫu của Dashboard
+  Models/           Truy vấn tài khoản, danh mục, thiết bị và phiếu nhập
   Support/          Hàm hỗ trợ cho View
   Views/            Bố cục, thành phần chung và các màn hình
   bootstrap.php     Nạp mã nguồn
 config/             Cấu hình kết nối MySQL
+database/           SQL khởi tạo lược đồ và vai trò
 docs/               Yêu cầu, quy tắc nghiệp vụ và phân tích
 public/             Web root, front controller và tài nguyên giao diện
 routes/             Khai báo tuyến HTTP
-scripts/            Lệnh CLI kiểm tra kết nối
+scripts/            Lệnh CLI kiểm tra, cập nhật lược đồ và khởi tạo tài khoản
 ```
 
 | Phương thức | Địa chỉ | Màn hình |
 | --- | --- | --- |
-| GET | `/` hoặc `/index.php?route=dashboard` | Bảng điều khiển mẫu |
-| GET | `/index.php?route=login` | Giao diện xem trước đăng nhập |
+| GET | `/` hoặc `/index.php?route=dashboard` | Dashboard thiết bị sau khi đăng nhập |
+| GET, POST | `/index.php?route=login` | Đăng nhập |
+| GET, POST | `/index.php?route=profile` | Thông tin cá nhân |
+| GET, POST | `/index.php?route=password` | Đổi mật khẩu |
+| GET | `/index.php?route=users` | Quản lý tài khoản dành cho ADMIN |
+| GET | `/index.php?route=equipment` | Danh sách thiết bị cho cả ba vai trò |
+| GET | `/index.php?route=categories`, `/index.php?route=rooms`, `/index.php?route=intakes` | Danh mục, phòng và phiếu nhập cho ADMIN, CANBO |
 
-Xem thêm [quy tắc phát triển](AGENTS.md), [yêu cầu](docs/yeu-cau.md), [quy tắc nghiệp vụ](docs/quy-tac-nghiep-vu.md) và [phân tích Giai đoạn 0](docs/phan-tich-giai-doan-0.md).
+Xem thêm [module Quản lý trang thiết bị](docs/module-02-quan-ly-trang-thiet-bi.md), [module Quản lý người dùng](docs/module-01-quan-ly-nguoi-dung.md), [quy tắc phát triển](AGENTS.md), [yêu cầu dự án](docs/yeu-cau.md) và [phân tích Giai đoạn 0](docs/phan-tich-giai-doan-0.md).

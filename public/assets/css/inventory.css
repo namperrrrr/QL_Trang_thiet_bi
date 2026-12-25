@@ -1,0 +1,53 @@
+.tone-red {
+    color: #a1273c;
+    background: #fce7eb;
+}
+
+.tone-gray {
+    color: #435370;
+    background: #e9edf4;
+}
+
+.inventory-metrics .metric-card {
+    align-items: flex-start;
+}
+
+.inventory-table {
+    min-width: 640px;
+}
+
+.inventory-table th, .inventory-table td {
+    padding: 0.65rem 0.75rem;
+}
+
+.equipment-table {
+    min-width: 760px;
+}
+
+.inventory-form {
+    max-width: 58rem;
+}
+
+.inventory-thumb, .inventory-device-image {
+    display: block;
+    border-radius: 0.5rem;
+    object-fit: cover;
+    background: #edf2fb;
+}
+
+.inventory-thumb {
+    width: 44px;
+    height: 44px;
+}
+
+.inventory-device-image {
+    width: 100%;
+    aspect-ratio: 1.2;
+    object-fit: contain;
+}
+
+.inventory-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--blue-dark);
+}

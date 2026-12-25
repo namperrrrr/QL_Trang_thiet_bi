@@ -1,11 +1,18 @@
 <?php
 $modules = [
-    ['icon' => 'bi-people', 'label' => 'Quản lý người dùng'],
-    ['icon' => 'bi-box-seam', 'label' => 'Quản lý trang thiết bị'],
     ['icon' => 'bi-arrow-left-right', 'label' => 'Quản lý mượn trả'],
     ['icon' => 'bi-tools', 'label' => 'Bảo trì và sửa chữa'],
     ['icon' => 'bi-bar-chart-line', 'label' => 'Báo cáo và thống kê'],
 ];
+$dashboardActive = ($page['section'] ?? '') === 'dashboard';
+$usersActive = ($page['section'] ?? '') === 'users';
+$showUsers = $currentUser !== null && $currentUser['MaDinhDanh'] === App\Models\User::ADMIN
+    && (int) $currentUser['BatBuocDoiMatKhau'] === 0;
+$inventoryReady = $currentUser !== null && (int) $currentUser['BatBuocDoiMatKhau'] === 0;
+$inventoryLinks = ['equipment' => 'Danh sách trang thiết bị'];
+if (App\Core\Auth::canManageEquipment($currentUser)) {
+    $inventoryLinks += ['categories' => 'Danh mục thiết bị', 'rooms' => 'Quản lý phòng học', 'intakes' => 'Nhập trang thiết bị'];
+}
 ?>
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-labelledby="sidebar-title">
     <div class="sidebar-brand">
@@ -17,13 +24,40 @@ $modules = [
     </div>
     <nav class="sidebar-nav" aria-labelledby="sidebar-title">
         <h2 id="sidebar-title" class="visually-hidden">Điều hướng chính</h2>
-        <a class="sidebar-link sidebar-link-current" href="<?= e(route_url('dashboard')) ?>" aria-current="page">
+        <a class="sidebar-link<?= $dashboardActive ? ' sidebar-link-current' : '' ?>" href="<?= e(route_url('dashboard')) ?>"
+           <?= $dashboardActive ? 'aria-current="page"' : '' ?>>
             <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
             <span>Bảng điều khiển</span>
         </a>
 
         <p class="sidebar-label">Nghiệp vụ</p>
         <ul class="list-unstyled mb-0">
+            <?php if ($showUsers): ?>
+                <li>
+                    <a class="sidebar-link<?= $usersActive ? ' sidebar-link-current' : '' ?>" href="<?= e(route_url('users')) ?>"
+                       <?= $usersActive ? 'aria-current="page"' : '' ?>>
+                        <i class="bi bi-people" aria-hidden="true"></i><span>Quản lý người dùng</span>
+                    </a>
+                </li>
+            <?php endif; ?>
+            <?php if ($inventoryReady): ?>
+                <li>
+                    <div class="sidebar-link">
+                        <i class="bi bi-box-seam" aria-hidden="true"></i><span>Quản lý trang thiết bị</span>
+                    </div>
+                    <ul class="list-unstyled ms-3 mb-2">
+                        <?php foreach ($inventoryLinks as $route => $label): ?>
+                            <?php $activeInventoryLink = ($page['nav'] ?? '') === $route; ?>
+                            <li>
+                                <a class="sidebar-link py-1<?= $activeInventoryLink ? ' sidebar-link-current' : '' ?>"
+                                   href="<?= e(route_url($route)) ?>" <?= $activeInventoryLink ? 'aria-current="page"' : '' ?>>
+                                    <?= e($label) ?>
+                                </a>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
             <?php foreach ($modules as $module): ?>
                 <li>
                     <span class="sidebar-link sidebar-link-pending" role="link" aria-disabled="true">

@@ -17,10 +17,13 @@ final class Database
             return $pdo;
         }
 
-        $file = dirname(__DIR__, 2) . '/config/database.local.php';
+        return $pdo = self::connectFrom(dirname(__DIR__, 2) . '/config/database.local.php');
+    }
 
+    public static function connectFrom(string $file): PDO
+    {
         if (!is_file($file)) {
-            throw new RuntimeException('Thiếu cấu hình MySQL tại config/database.local.php.');
+            throw new RuntimeException('Thiếu tệp cấu hình kết nối MySQL.');
         }
 
         $config = require $file;
@@ -31,12 +34,10 @@ final class Database
             $config['name']
         );
 
-        $pdo = new PDO($dsn, $config['user'], $config['password'], [
+        return new PDO($dsn, $config['user'], $config['password'], [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
         ]);
-
-        return $pdo;
     }
 }

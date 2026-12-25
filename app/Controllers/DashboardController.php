@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Core\View;
-use App\Models\DashboardSample;
+use App\Models\Equipment;
 
 final class DashboardController
 {
@@ -14,7 +14,7 @@ final class DashboardController
         View::render('dashboard/index', [
             'title' => 'Bảng điều khiển',
             'layout' => 'dashboard',
-            'sample' => DashboardSample::data(),
-        ]);
+            'section' => 'dashboard',
+        ] + Equipment::dashboardData());
     }
 }

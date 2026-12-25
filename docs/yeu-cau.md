@@ -6,8 +6,8 @@ Xây dựng hệ thống quản lý trang thiết bị cho Trường THPT Tân T
 
 | Module | Trạng thái |
 | --- | --- |
-| Quản lý người dùng | Chờ xác nhận bắt đầu module |
-| Quản lý trang thiết bị | Chờ phân tích |
+| Quản lý người dùng | Giai đoạn 1, chờ nghiệm thu |
+| Quản lý trang thiết bị | Giai đoạn 2, chờ nghiệm thu |
 | Quản lý mượn trả thiết bị | Chờ phân tích |
 | Quản lý bảo trì và sửa chữa | Chờ phân tích |
 | Báo cáo và thống kê | Chờ phân tích |
@@ -16,7 +16,7 @@ Xây dựng hệ thống quản lý trang thiết bị cho Trường THPT Tân T
 
 - HTML5, CSS3, JavaScript thuần và Bootstrap 5 cho giao diện.
 - PHP thuần theo MVC, MySQL qua PDO và prepared statements.
-- XAMPP cung cấp Apache và PHP. Chart.js vẽ biểu đồ.
+- Laragon cung cấp Apache, PHP và MySQL. phpMyAdmin dùng để quản trị cơ sở dữ liệu. Chart.js vẽ biểu đồ.
 - Giao diện tiếng Việt, màu xanh navy, xanh dương và trắng, Sidebar bên trái và Header phía trên.
 - Model, View và Controller tách riêng. Tái sử dụng các thành phần giao diện dùng chung.
 
@@ -27,3 +27,7 @@ Xây dựng hệ thống quản lý trang thiết bị cho Trường THPT Tân T
 - Phòng chống SQL Injection, XSS và CSRF.
 
 Giai đoạn 0 và tiêu chí nghiệm thu được mô tả trong [phân tích Giai đoạn 0](phan-tich-giai-doan-0.md).
+
+Giai đoạn 1 được mô tả trong [tài liệu module Quản lý người dùng](module-01-quan-ly-nguoi-dung.md).
+
+Giai đoạn 2 được mô tả trong [tài liệu module Quản lý trang thiết bị](module-02-quan-ly-trang-thiet-bi.md).
