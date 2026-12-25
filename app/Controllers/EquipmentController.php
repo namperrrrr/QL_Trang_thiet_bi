@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Core\Auth;
 use App\Core\Session;
 use App\Models\Equipment;
+use App\Models\Maintenance;
 use App\Support\InventoryInput;
 use App\Support\InventoryPage;
 use App\Support\UploadedImage;
@@ -40,6 +41,7 @@ final class EquipmentController
         if ($row !== null) {
             InventoryPage::render('equipment/show', 'Chi tiết thiết bị', 'equipment', [
                 'device' => $row, 'manageable' => $allowed,
+                'history' => $allowed ? Maintenance::search('maintenance-history', null, ['q' => '', 'device' => $row['MaThietBi']], 1) : null,
             ]);
         }
     }

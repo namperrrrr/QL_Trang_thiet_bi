@@ -26,7 +26,7 @@ Router dùng phiên đăng nhập và kiểm tra quyền trên mỗi tuyến. Tr
 
 ## Cơ sở dữ liệu
 
-[Bản cập nhật SQL](../database/module-02-equipment.sql) tạo `loaithietbi`, `phonghoc`, `thietbi`, `phieunhap` và `chitietphieunhap` theo InnoDB, utf8mb4. `phieunhap.MaNguoiLap` tham chiếu tài khoản của Giai đoạn 1. `chitietphieunhap.MaThietBi` có thể NULL khi phiếu nháp hoặc đã hủy, và là duy nhất sau khi có liên kết.
+[Bản cập nhật SQL](../database/ql_trang_thiet_bi.sql) tạo `loaithietbi`, `phonghoc`, `thietbi`, `phieunhap` và `chitietphieunhap` theo InnoDB, utf8mb4. `phieunhap.MaNguoiLap` tham chiếu tài khoản của Giai đoạn 1. `chitietphieunhap.MaThietBi` có thể NULL khi phiếu nháp hoặc đã hủy, và là duy nhất sau khi có liên kết.
 
 Các bước nhập SQL và cấp quyền trên Laragon có trong [README](../README.md).
 
@@ -67,7 +67,7 @@ Cơ sở dữ liệu kiểm thử tách khỏi MySQL vận hành. Workspace hi�
 | `app/Models/` | `Equipment.php`, `Intake.php`, `InventoryDirectory.php`, `InventoryStore.php` | |
 | `app/Support/` | `InventoryInput.php`, `InventoryPage.php`, `UploadedImage.php` | `Avatar.php` |
 | `app/Views/` | `inventory/directory/{form,index}.php`, `inventory/equipment/{form,index,show}.php`, `inventory/intake/{form,index,line,show}.php`, `inventory/partials/{metrics,pager,physical-fields}.php` | `dashboard/index.php`, `layouts/main.php`, `partials/sidebar.php` |
-| `database/` | `module-02-equipment.sql` | |
+| `database/` | `ql_trang_thiet_bi.sql` | |
 | `docs/` | `module-02-quan-ly-trang-thiet-bi.md` | `yeu-cau.md`, `quy-tac-nghiep-vu.md` |
 | `public/assets/` | `css/inventory.css`, `js/inventory.js` | `js/dashboard.js` |
 | `routes/` | | `web.php` |

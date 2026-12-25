@@ -26,6 +26,13 @@ $facts = [
     </div>
 </div>
 <?php require $views . '/partials/form-errors.php'; ?>
+<?php if ($status === Loan::APPROVED): ?>
+    <?php foreach ($page['lines'] as $line): ?>
+        <?php if ($line['ChoBaoTri'] || in_array($line['TinhTrang'], [Equipment::DAMAGED, Equipment::REPAIRING, Equipment::STOPPED], true)): ?>
+            <p class="alert alert-warning">Thiết bị <?= e($line['MaQuanLy']) ?> chưa đủ điều kiện bàn giao. Lịch mượn vẫn đang được giữ.</p>
+        <?php endif; ?>
+    <?php endforeach; ?>
+<?php endif; ?>
 <div class="row g-3 mb-4">
     <div class="col-lg-7">
         <section class="surface p-4 h-100" aria-labelledby="loan-info-title">

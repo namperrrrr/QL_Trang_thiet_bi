@@ -51,3 +51,7 @@
     place-items: center;
     color: var(--blue-dark);
 }
+.tone-purple {
+    background-color: #f2eafa;
+    color: #7138a0;
+}

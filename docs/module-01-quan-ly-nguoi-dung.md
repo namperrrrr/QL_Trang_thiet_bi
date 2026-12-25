@@ -26,7 +26,7 @@ Các vai trò dùng chung Dashboard mẫu, đồng thời nhận điều hướn
 ## Dữ liệu và cài đặt
 
 - `vaitro` chứa ba mã định danh `ADMIN`, `CANBO` và `GIAOVIEN`. `nguoidung` lưu hồ sơ, trạng thái, mật khẩu băm, cờ buộc đổi mật khẩu và thời điểm tạo, cập nhật.
-- [SQL](../database/module-01-users.sql) tạo bảng và các vai trò còn thiếu. [Lệnh CLI](../scripts/init-users.php) hỗ trợ cập nhật bổ sung trên lược đồ tương thích, tạo tài khoản mẫu hoặc khởi tạo Admin đầu tiên. Thông tin kết nối và dữ liệu cục bộ được cấu hình theo [README](../README.md).
+- [SQL](../database/ql_trang_thiet_bi.sql) tạo bảng và các vai trò còn thiếu. [Lệnh CLI](../scripts/init-users.php) hỗ trợ cập nhật bổ sung trên lược đồ tương thích, tạo tài khoản mẫu hoặc khởi tạo Admin đầu tiên. Thông tin kết nối và dữ liệu cục bộ được cấu hình theo [README](../README.md).
 
 ## Tiêu chí nghiệm thu
 
@@ -66,7 +66,7 @@ Apache và PHP dùng bản sẵn có trong môi trường Laragon. Các lệnh k
 | `app/Models/` | `User.php` | |
 | `app/Support/` | `AccountInput.php`, `Avatar.php` | `view_helpers.php` |
 | `app/Views/` | `partials/account-contact-fields.php`, `partials/form-errors.php`, `profile/index.php`, `profile/password.php`, `users/form.php`, `users/index.php`, `users/temporary.php` | `auth/login.php`, `layouts/main.php`, `partials/header.php`, `partials/sidebar.php` |
-| `database/` | `module-01-users.sql` | |
+| `database/` | `ql_trang_thiet_bi.sql` | |
 | `docs/` | `module-01-quan-ly-nguoi-dung.md` | `quy-tac-nghiep-vu.md`, `yeu-cau.md`, `phan-tich-giai-doan-0.md` |
 | `public/` | `assets/css/users.css`, `assets/js/users.js` | `index.php` |
 | `routes/` | | `web.php` |

@@ -8,9 +8,10 @@
 - Giai đoạn 2 cập nhật Dashboard bằng dữ liệu thiết bị thực. Quyền tra cứu, đăng ký, nhập và ngừng sử dụng nằm trong [tài liệu module Quản lý trang thiết bị](module-02-quan-ly-trang-thiet-bi.md).
 - Giai đoạn 3 bổ sung yêu cầu mượn, kiểm tra lịch, bàn giao, trả và quá hạn. Quyền sở hữu và điều kiện chuyển trạng thái nằm trong [tài liệu module Quản lý mượn trả](module-03-quan-ly-muon-tra.md).
 
+- Báo hỏng đang xử lý tạm chặn duyệt và bàn giao. Báo hỏng lúc đang mượn giữ nguyên trạng thái thiết bị cho đến khi trả. Khi nhận trả hư hỏng, cán bộ liên kết biên bản trả với yêu cầu đang mở hoặc tạo yêu cầu mới. Trạng thái, xác nhận kết quả và quyền xem chi phí được mô tả trong [module Bảo trì và sửa chữa](module-04-bao-tri-sua-chua.md).
+
 ## Nội dung cần Business Analyst xác nhận theo từng module
 
 | Module | Nội dung cần xác nhận |
 | --- | --- |
-| Quản lý bảo trì và sửa chữa | Cách ghi nhận, theo dõi và kết thúc bảo trì hoặc sửa chữa |
 | Báo cáo và thống kê | Chỉ số, bộ lọc, cách tổng hợp và quyền xem báo cáo |

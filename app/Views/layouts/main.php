@@ -14,7 +14,7 @@
             <link rel="stylesheet" href="assets/css/inventory.css">
             <script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
             <script src="assets/js/dashboard.js" defer></script>
-        <?php elseif (($page['section'] ?? '') === 'inventory'): ?>
+        <?php elseif (in_array($page['section'] ?? '', ['inventory', 'maintenance'], true)): ?>
             <link rel="stylesheet" href="assets/css/inventory.css">
             <script src="assets/js/inventory.js" defer></script>
         <?php elseif (($page['section'] ?? '') === 'loans'): ?>

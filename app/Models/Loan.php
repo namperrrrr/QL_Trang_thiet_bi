@@ -119,7 +119,8 @@ final class Loan extends InventoryStore
     public static function lines(int $id): array
     {
         return self::query(
-            'SELECT ' . self::DEVICES . ', c.TinhTrangTruocMuon, c.TinhTrangSauMuon, c.GhiChuBanGiao, c.GhiChuTra '
+            'SELECT ' . self::DEVICES . ', c.TinhTrangTruocMuon, c.TinhTrangSauMuon, c.GhiChuBanGiao, c.GhiChuTra,
+             EXISTS (SELECT 1 FROM phieubaotri b WHERE b.ThietBiDangXuLy = t.MaThietBi) AS ChoBaoTri '
             . self::DEVICE_JOIN . ' JOIN chitietphieumuon c ON c.MaThietBi = t.MaThietBi
             WHERE c.MaPhieuMuon = ? ORDER BY c.MaChiTiet',
             [$id]
@@ -203,6 +204,7 @@ final class Loan extends InventoryStore
                 if ($request['ThoiGianTraDuKien'] <= $now) {
                     throw new DomainException('Thời gian trả dự kiến đã qua. Phiếu không thể được duyệt.');
                 }
+                Maintenance::guard(array_keys($devices));
                 LoanSchedule::checkEligibility($devices, $request['ThoiGianMuon'], $now);
                 LoanSchedule::checkOverlap(array_keys($devices), $request);
             } else {
@@ -246,6 +248,7 @@ final class Loan extends InventoryStore
             if ($now < $request['ThoiGianMuon'] || $now >= $request['ThoiGianTraDuKien']) {
                 throw new DomainException('Chỉ có thể bàn giao trong khoảng thời gian mượn đã duyệt.');
             }
+            Maintenance::guard(array_keys($devices));
             LoanSchedule::checkHandover($devices);
             foreach ($devices as $deviceId => $device) {
                 self::query(
@@ -278,6 +281,9 @@ final class Loan extends InventoryStore
                     [$result['condition'], $result['note'], $id, $deviceId]
                 );
                 self::setEquipmentStatus($deviceId, $result['condition']);
+                if ($result['condition'] === Equipment::DAMAGED) {
+                    MaintenanceWorkflow::damagedReturn($id, $deviceId, $actor, $result['note']);
+                }
             }
             self::query(
                 'UPDATE phieumuon SET TrangThai = ?, MaNguoiNhanTra = ?, ThoiGianTraThucTe = ? WHERE MaPhieuMuon = ?',

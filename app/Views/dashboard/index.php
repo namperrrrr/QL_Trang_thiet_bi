@@ -115,3 +115,12 @@ $categoryChart = ['labels' => array_column($categories, 'TenLoai'), 'counts' => 
         </table>
     </div>
 </section>
+<section class="surface p-4 mt-4">
+    <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h5 fw-bold mb-0">Bảo trì và sửa chữa</h2>
+        <a href="<?= e(route_url('maintenance')) ?>">Xem danh sách</a>
+    </div>
+    <?php require $views . '/maintenance/metrics.php'; ?>
+    <h3 class="h6 fw-bold">Yêu cầu sửa chữa gần đây</h3>
+    <?php $records = $page['maintenanceRecent']; require $views . '/maintenance/summary.php'; ?>
+</section>

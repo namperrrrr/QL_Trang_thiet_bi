@@ -69,3 +69,15 @@ $facts = [
         </dl>
     <?php endif; ?>
 </article>
+<?php if ($device['TinhTrang'] !== Equipment::STOPPED): ?>
+    <a class="btn btn-outline-primary mt-3" href="<?= e(route_url('maintenance-report', ['device' => $device['MaThietBi']])) ?>">Báo cáo hư hỏng</a>
+<?php endif; ?>
+<?php if ($page['manageable']): ?>
+    <section class="surface p-4 mt-4">
+        <div class="d-flex justify-content-between gap-3 flex-wrap mb-3">
+            <h2 class="h5 fw-bold">Lịch sử bảo trì</h2>
+            <a href="<?= e(route_url('maintenance-history', ['device' => $device['MaThietBi']])) ?>">Xem tất cả (<?= e($page['history']['total']) ?>)</a>
+        </div>
+        <?php $records = $page['history']['rows']; require $views . '/maintenance/summary.php'; ?>
+    </section>
+<?php endif; ?>

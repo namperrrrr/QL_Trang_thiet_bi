@@ -4,8 +4,16 @@ declare(strict_types=1);
 
 function installUserSchema(PDO $pdo): void
 {
-    $sql = file_get_contents(dirname(__DIR__) . '/database/module-01-users.sql');
-    [$createRoles, $createUsers, $seed] = preg_split('/;\s*(?:\R|$)/', trim($sql));
+    $sql = file_get_contents(dirname(__DIR__) . '/database/ql_trang_thiet_bi.sql');
+    // Chỉ chạy phần người dùng trên database đã chọn trong cấu hình migration.
+    if ($sql === false || !preg_match('/^-- Người dùng\R(.*?)^-- Trang thiết bị\R/msu', $sql, $section)) {
+        throw new RuntimeException('Không tìm thấy phần SQL quản lý người dùng.');
+    }
+    $statements = preg_split('/;\s*(?:\R|$)/', trim($section[1]), -1, PREG_SPLIT_NO_EMPTY);
+    if (count($statements) !== 3) {
+        throw new RuntimeException('Phần SQL quản lý người dùng không khớp với lệnh cập nhật.');
+    }
+    [$createRoles, $createUsers, $seed] = $statements;
 
     $pdo->exec($createRoles);
     ensureUserColumns($pdo, 'vaitro', 'MaVaiTro', [

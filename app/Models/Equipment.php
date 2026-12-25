@@ -102,6 +102,9 @@ final class Equipment extends InventoryStore
             $device = self::lock($id);
             $current = $device['TinhTrang'];
             $status = $data['status'] ?? $current;
+            if ($status !== $current) {
+                Maintenance::guard([$id]);
+            }
             if ($status !== $current && (!in_array($current, self::MANUAL_STATUSES, true)
                 || !in_array($status, self::MANUAL_STATUSES, true))) {
                 throw new DomainException('Không thể sửa thủ công tình trạng hiện tại của thiết bị.');
@@ -148,6 +151,7 @@ final class Equipment extends InventoryStore
             if ($device['TinhTrang'] === self::STOPPED) {
                 throw new DomainException('Thiết bị đã ngừng sử dụng.');
             }
+            Maintenance::guard([$id]);
             LoanSchedule::guardEquipment($id);
 
             self::query(

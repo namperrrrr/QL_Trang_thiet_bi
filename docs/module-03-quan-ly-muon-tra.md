@@ -26,7 +26,7 @@ Các tuyến ghi sử dụng POST, CSRF và tham số PDO. Việc tra cứu và 
 - Thiết bị phải có cờ cho phép mượn. Thiết bị đang mượn có thể được đăng ký nếu phiếu đang bàn giao chưa quá hạn và lịch mới bắt đầu từ hạn trả dự kiến của phiếu đó. Thiết bị có tình trạng vật lý và hồ sơ bàn giao không khớp cần được xử lý trước.
 - Chỉ phiếu đã duyệt hoặc đã bàn giao giữ lịch. Hai khoảng giao nhau khi bắt đầu của mỗi khoảng sớm hơn kết thúc của khoảng kia. Lịch liền kề tại cùng một mốc được chấp nhận. Tình trạng vật lý chỉ chuyển sang Đang mượn khi bàn giao thành công.
 - Xác nhận bàn giao từ thời điểm mượn dự kiến tới trước hạn trả. Hệ thống ghi tình trạng Sẵn sàng và ghi chú cán bộ nhập cho từng thiết bị. Chỉ cần một thiết bị không đủ điều kiện thì cả phiếu giữ nguyên.
-- Khi trả, thiết bị bình thường chuyển về Sẵn sàng. Thiết bị hư hỏng chuyển sang Hư hỏng, có ghi chú bắt buộc và vẫn hoàn tất trả. Dữ liệu kiểm tra được lưu ở chi tiết phiếu để giai đoạn bảo trì có thể tiếp nhận.
+- Khi trả, thiết bị bình thường chuyển về Sẵn sàng. Thiết bị hư hỏng chuyển sang Hư hỏng, có ghi chú bắt buộc và vẫn hoàn tất trả. Từ Giai đoạn 4, thao tác trả hư hỏng đồng thời liên kết dòng kiểm tra với yêu cầu đang mở hoặc tạo yêu cầu mới. Yêu cầu báo hỏng chờ xác minh tiếp tục chặn duyệt và bàn giao kể cả khi kiểm tra trả bình thường. Xem [module Bảo trì và sửa chữa](module-04-bao-tri-sua-chua.md).
 - Thiết bị đã có lịch duyệt còn hiệu lực hoặc đang mượn được bảo vệ khỏi thao tác ngừng sử dụng hoặc thay đổi nhận dạng, vị trí, danh mục, cờ cho phép mượn và tình trạng. Các thông tin như ghi chú và ảnh vẫn có thể cập nhật.
 - Quá hạn được tính khi phiếu đã bàn giao và giờ hiện tại sau hạn trả. Phiếu đã duyệt đến hạn nhưng chưa bàn giao hiển thị “Hết thời gian bàn giao”. Phiếu đã trả muộn giữ thời điểm trả thực tế và badge “Trả muộn” trong lịch sử.
 - Bộ lọc khoảng ngày áp dụng cho ngày mượn dự kiến, tính cả ngày bắt đầu và kết thúc. Mỗi trang có 10 phiếu. Số liệu quản trị tính trên mọi phiếu, số liệu giáo viên chỉ tính trên phiếu cá nhân.
@@ -34,7 +34,7 @@ Các tuyến ghi sử dụng POST, CSRF và tham số PDO. Việc tra cứu và 
 
 ## Cơ sở dữ liệu và giao dịch
 
-[SQL Giai đoạn 3](../database/module-03-loans.sql) bổ sung `phieumuon` và `chitietphieumuon`, liên kết tài khoản và từng thiết bị đã có. Cặp mã phiếu và mã thiết bị là duy nhất. Xem [hướng dẫn cập nhật Laragon](../README.md#cập-nhật-giai-đoạn-3).
+[SQL Giai đoạn 3](../database/ql_trang_thiet_bi.sql) bổ sung `phieumuon` và `chitietphieumuon`, liên kết tài khoản và từng thiết bị đã có. Cặp mã phiếu và mã thiết bị là duy nhất. Xem [hướng dẫn cập nhật Laragon](../README.md#cập-nhật-giai-đoạn-3).
 
 Duyệt, bàn giao và trả đều khóa phiếu trước, khóa các thiết bị theo mã rồi kiểm tra lại. Sau khi có khóa thiết bị, giao dịch duyệt đọc lịch có hiệu lực để ngăn hai phiếu được duyệt trùng lịch. Bàn giao và trả cập nhật phiếu, các chi tiết và trạng thái vật lý cùng một lần. Dashboard lấy số lượng Sẵn sàng và Đang mượn từ các trạng thái vật lý đó.
 
@@ -71,6 +71,6 @@ Workspace hiện chỉ có mẫu cấu hình PDO. Kiểm thử ghi dữ liệu v
 | `app/Models/` | `Loan.php`, `LoanSchedule.php` | `Equipment.php` |
 | `app/Support/` | `LoanInput.php`, `LoanTime.php` | |
 | `app/Views/` | `loans/form.php`, `loans/index.php`, `loans/inspection.php`, `loans/show.php`, `loans/status.php` | `inventory/equipment/show.php`, `layouts/main.php`, `partials/sidebar.php` |
-| `database/` | `module-03-loans.sql` | |
+| `database/` | `ql_trang_thiet_bi.sql` | |
 | `docs/` | `module-03-quan-ly-muon-tra.md` | `module-02-quan-ly-trang-thiet-bi.md`, `quy-tac-nghiep-vu.md`, `yeu-cau.md` |
 | `public/assets/` | `css/loans.css`, `js/loans.js` | |

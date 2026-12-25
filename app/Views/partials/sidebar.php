@@ -1,6 +1,5 @@
 <?php
 $modules = [
-    ['icon' => 'bi-tools', 'label' => 'Bảo trì và sửa chữa'],
     ['icon' => 'bi-bar-chart-line', 'label' => 'Báo cáo và thống kê'],
 ];
 $dashboardActive = ($page['section'] ?? '') === 'dashboard';
@@ -18,6 +17,10 @@ if (App\Core\Auth::canManageEquipment($currentUser)) {
     $loanLinks += ['loans-active' => 'Thiết bị đang mượn', 'loans-overdue' => 'Thiết bị quá hạn'];
 }
 $loanLinks += ['loans-history' => 'Lịch sử mượn trả'];
+$maintenanceLinks = ['maintenance-report' => 'Báo cáo hư hỏng', 'maintenance' => 'Danh sách yêu cầu sửa chữa'];
+if (App\Core\Auth::canManageEquipment($currentUser)) {
+    $maintenanceLinks += ['maintenance-tickets' => 'Quản lý phiếu bảo trì', 'maintenance-history' => 'Lịch sử bảo trì'];
+}
 ?>
 <aside class="app-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="app-sidebar" aria-labelledby="sidebar-title">
     <div class="sidebar-brand">
@@ -77,6 +80,18 @@ $loanLinks += ['loans-history' => 'Lịch sử mượn trả'];
                                     <?= e($label) ?>
                                 </a>
                             </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </li>
+            <?php endif; ?>
+            <?php if ($inventoryReady): ?>
+                <li>
+                    <div class="sidebar-link"><i class="bi bi-tools" aria-hidden="true"></i><span>Bảo trì và sửa chữa</span></div>
+                    <ul class="list-unstyled ms-3 mb-2">
+                        <?php foreach ($maintenanceLinks as $route => $label): ?>
+                            <?php $active = ($page['nav'] ?? '') === $route; ?>
+                            <li><a class="sidebar-link py-1<?= $active ? ' sidebar-link-current' : '' ?>"
+                                   href="<?= e(route_url($route)) ?>" <?= $active ? 'aria-current="page"' : '' ?>><?= e($label) ?></a></li>
                         <?php endforeach; ?>
                     </ul>
                 </li>

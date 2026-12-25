@@ -9,9 +9,10 @@ use App\Controllers\IntakeController;
 use App\Controllers\InventoryDirectoryController;
 use App\Controllers\LoginController;
 use App\Controllers\LoanController;
+use App\Controllers\MaintenanceController;
 use App\Controllers\ProfileController;
 
-return [
+$routes = [
     'dashboard' => ['access' => 'member', 'methods' => ['GET' => [DashboardController::class, 'index']]],
     'login' => ['access' => 'guest', 'methods' => [
         'GET' => [LoginController::class, 'show'],
@@ -85,4 +86,17 @@ return [
     'loan-cancel' => ['access' => 'member', 'methods' => ['POST' => [LoanController::class, 'cancel']]],
     'loan-handover' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => LoanController::inspect(false)]],
     'loan-return' => ['access' => 'equipment-manager', 'methods' => ['POST' => static fn () => LoanController::inspect(true)]],
+    'maintenance-report' => ['access' => 'member', 'methods' => [
+        'GET' => [MaintenanceController::class, 'reportForm'], 'POST' => [MaintenanceController::class, 'report'],
+    ]],
+    'maintenance-show' => ['access' => 'member', 'methods' => ['GET' => [MaintenanceController::class, 'show']]],
 ];
+foreach (MaintenanceController::LISTS as $mode => $title) {
+    $routes[$mode] = ['access' => $mode === 'maintenance' ? 'member' : 'equipment-manager',
+        'methods' => ['GET' => static fn () => MaintenanceController::index($mode)]];
+}
+foreach (['accept', 'reject', 'start', 'progress', 'finish'] as $action) {
+    $routes['maintenance-' . $action] = ['access' => 'equipment-manager',
+        'methods' => ['POST' => static fn () => MaintenanceController::process($action)]];
+}
+return $routes;
