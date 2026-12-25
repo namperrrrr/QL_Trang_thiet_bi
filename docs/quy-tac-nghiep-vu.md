@@ -10,8 +10,4 @@
 
 - Báo hỏng đang xử lý tạm chặn duyệt và bàn giao. Báo hỏng lúc đang mượn giữ nguyên trạng thái thiết bị cho đến khi trả. Khi nhận trả hư hỏng, cán bộ liên kết biên bản trả với yêu cầu đang mở hoặc tạo yêu cầu mới. Trạng thái, xác nhận kết quả và quyền xem chi phí được mô tả trong [module Bảo trì và sửa chữa](module-04-bao-tri-sua-chua.md).
 
-## Nội dung cần Business Analyst xác nhận theo từng module
-
-| Module | Nội dung cần xác nhận |
-| --- | --- |
-| Báo cáo và thống kê | Chỉ số, bộ lọc, cách tổng hợp và quyền xem báo cáo |
+- Báo cáo toàn trường và xuất file dành cho Admin và cán bộ thiết bị. Giáo viên có Dashboard cá nhân. Báo cáo dùng mốc nghiệp vụ thực tế, phân biệt số phiếu với số thiết bị và số lượt, đồng thời tách chi phí chưa xác định khỏi chi phí bằng 0. Xem [module Báo cáo và thống kê](module-05-bao-cao-thong-ke.md).

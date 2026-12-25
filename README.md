@@ -1,6 +1,6 @@
 # Quản lý trang thiết bị · Trường THPT Tân Trào
 
-Giai đoạn 4 bổ sung báo hỏng, tiếp nhận, sửa chữa và tra cứu lịch sử cho từng thiết bị. Dashboard lấy số liệu thiết bị và bảo trì trực tiếp từ MySQL theo quyền của người đăng nhập.
+Giai đoạn 5 bổ sung Dashboard theo vai trò, báo cáo thiết bị, nhập kho, mượn trả, quá hạn, bảo trì và chi phí. Các báo cáo tổng hợp đọc dữ liệu MySQL và hỗ trợ tải Excel, PDF.
 
 ## Yêu cầu
 
@@ -100,6 +100,20 @@ Giai đoạn 4 bổ sung báo hỏng, tiếp nhận, sửa chữa và tra cứu 
 3. Đăng nhập bằng giáo viên, chọn **Bảo trì và sửa chữa → Báo cáo hư hỏng**, tìm mã thiết bị và gửi mô tả. Đổi sang cán bộ hoặc Admin để tiếp nhận, lập phiếu, cập nhật tiến độ và xác nhận kết quả. Với bộ mẫu, có thể chọn kính hiển vi `TTM-KHV01` để thử quy trình hoặc báo hỏng máy chiếu `TTM-MC01` đang mượn để kiểm tra xử lý khi trả.
 4. Mở **Lịch sử bảo trì** hoặc chi tiết thiết bị để đối chiếu trạng thái và chi phí. Tiêu chí nghiệm thu, phạm vi quyền và kết quả kiểm thử nằm trong [tài liệu module bảo trì](docs/module-04-bao-tri-sua-chua.md).
 
+## Cập nhật Giai đoạn 5
+
+1. Nhập lại [tệp SQL tổng hợp](database/ql_trang_thiet_bi.sql) hoặc chạy riêng khối **Chỉ mục báo cáo** trong phpMyAdmin bằng tài khoản có quyền sửa lược đồ. Các chỉ mục giúp lọc theo ngày đăng ký, bàn giao, trả, báo hỏng và kết thúc sửa chữa. Giai đoạn này dùng các bảng và quyền MySQL hiện có.
+2. Trong Laragon, mở **Menu → PHP → Extensions**, bật `zip`, `gd` và `mbstring` nếu đang tắt. Dùng `php -m` trong Terminal để kiểm tra các extension mà Composer yêu cầu, gồm DOM, SimpleXML, XMLReader, XMLWriter và Fileinfo. Khởi động lại Apache sau khi đổi cấu hình PHP. Dùng `php --ini` để kiểm tra cấu hình của Terminal nếu khác với Apache.
+3. Mở Terminal của Laragon ở thư mục dự án và chạy:
+
+   ```powershell
+   composer install --no-dev
+   composer check-platform-reqs --no-dev
+   ```
+
+   Nếu Terminal chưa nhận lệnh `composer`, dùng `php C:/laragon/bin/composer/composer.phar install --no-dev`. Tệp khóa cài PhpSpreadsheet và Dompdf vào `vendor/`, bên ngoài web root. Dùng PHP 8.2 trở lên theo yêu cầu dự án. Khi Dompdf thiếu, **Xuất PDF** mở bản in A4 để lưu bằng trình duyệt. Khi PhpSpreadsheet hoặc ZIP chưa sẵn sàng, **Xuất Excel** báo lỗi cấu hình.
+4. Đăng nhập Admin hoặc cán bộ, mở **Báo cáo và thống kê** và chọn báo cáo cần đối chiếu. Thử một bộ lọc, ghi lại số liệu tổng hợp, tải XLSX và PDF rồi so sánh với màn hình. Dùng tài khoản giáo viên để kiểm tra Dashboard cá nhân. Xem [quy tắc tính và tiêu chí nghiệm thu](docs/module-05-bao-cao-thong-ke.md).
+
 ## Cấu trúc thư mục
 
 ```text
@@ -130,6 +144,8 @@ scripts/            Lệnh CLI kiểm tra, cập nhật lược đồ và khởi
 | GET, POST | `/index.php?route=loan-create` | Đăng ký mượn dành cho GIAOVIEN |
 | GET | `/index.php?route=loans`, `/index.php?route=loans-history` | Yêu cầu mượn và lịch sử theo quyền truy cập |
 | GET | `/index.php?route=loans-active`, `/index.php?route=loans-overdue` | Phiếu đang mượn và quá hạn cho ADMIN, CANBO |
+| GET | `/index.php?route=reports&type=equipment` | Báo cáo cho ADMIN, CANBO. Tham số `type` nhận `equipment`, `intakes`, `loans`, `overdue`, `maintenance`, `costs` |
+| GET | `/index.php?route=report-charts`, `report-xlsx`, `report-pdf`, `report-print` | Biểu đồ và file xuất cho ADMIN, CANBO, dùng chung tham số `type` và bộ lọc |
 
 [Tài liệu module Quản lý mượn trả](docs/module-03-quan-ly-muon-tra.md) mô tả luồng trạng thái, kiểm tra lịch, phân quyền và kết quả bàn giao.
 

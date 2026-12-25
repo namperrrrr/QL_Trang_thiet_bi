@@ -1,70 +1,44 @@
 'use strict';
 
 if (typeof window.Chart === 'function') {
+    const format = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 });
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     Chart.defaults.color = '#51617c';
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const options = {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: reducedMotion ? false : { duration: 500 },
-        plugins: { legend: { display: false } },
-    };
-
-    const categoryCanvas = document.getElementById('category-chart');
-    if (categoryCanvas) {
-        const categories = JSON.parse(categoryCanvas.dataset.chart);
-
-        new Chart(categoryCanvas, {
-            type: 'bar',
+    for (const canvas of document.querySelectorAll('[data-report-chart]')) {
+        const { type, labels, unit, series } = JSON.parse(canvas.dataset.reportChart);
+        const doughnut = type === 'doughnut';
+        const horizontal = type === 'bar' && unit !== 'VNĐ';
+        new Chart(canvas, {
+            type,
             data: {
-                labels: categories.labels,
-                datasets: [{ label: 'Thiết bị', data: categories.counts, backgroundColor: '#285de0', borderRadius: 4 }],
+                labels,
+                datasets: series.map(({ label, data, color }) => ({
+                    label, data: data.map(Number), borderColor: doughnut ? '#fff' : color, backgroundColor: color,
+                    borderWidth: type === 'line' ? 2 : 1, borderRadius: type === 'bar' ? 4 : 0, tension: 0.2,
+                })),
             },
             options: {
-                ...options,
-                indexAxis: 'y',
-                scales: {
-                    x: { beginAtZero: true, ticks: { precision: 0 } },
-                    y: {
-                        grid: { display: false },
-                        ticks: {
-                            callback(value) {
-                                const label = this.getLabelForValue(value);
-                                const max = window.innerWidth < 576 ? 16 : 30;
-                                return label.length > max ? label.slice(0, max - 1) + '…' : label;
-                            },
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: horizontal ? 'y' : 'x',
+                animation: reducedMotion ? false : { duration: 350 },
+                plugins: {
+                    legend: { display: doughnut || series.length > 1, position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => (doughnut ? ctx.label : ctx.dataset.label) + ' · ' + format.format(ctx.raw) + ' ' + unit,
                         },
                     },
                 },
+                scales: doughnut ? {} : {
+                    [horizontal ? 'x' : 'y']: { beginAtZero: true, ticks: { precision: unit === 'VNĐ' ? 2 : 0 } },
+                },
             },
         });
-
-        const plot = categoryCanvas.closest('[data-plot]');
+        const plot = canvas.closest('[data-plot]');
         plot.dataset.ready = 'true';
         plot.querySelector('[data-chart-fallback]').hidden = true;
-    }
-
-    const statusCanvas = document.getElementById('status-chart');
-    if (statusCanvas) {
-        const statuses = JSON.parse(statusCanvas.dataset.chart);
-
-        new Chart(statusCanvas, {
-            type: 'doughnut',
-            data: {
-                labels: statuses.labels,
-                datasets: [{
-                    data: statuses.counts,
-                    backgroundColor: statuses.colors,
-                    borderColor: '#ffffff',
-                    borderWidth: 3,
-                    borderRadius: 4,
-                }],
-            },
-            options: { ...options, cutout: '73%' },
-        });
-
-        statusCanvas.closest('[data-plot]').dataset.ready = 'true';
     }
 }

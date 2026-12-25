@@ -255,6 +255,29 @@ CREATE TABLE IF NOT EXISTS phieubaotri (
     CHECK ((SoPhieuBaoTri IS NOT NULL) = (TrangThai IN ('DANG_SUA_CHUA','HOAN_THANH','KHONG_THE_SUA')))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Chỉ mục báo cáo, bổ sung cả khi nhập lại trên lược đồ Giai đoạn 4.
+SET @them_chi_muc = CONCAT_WS(', ',
+    IF(EXISTS (SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'phieumuon' AND INDEX_NAME = 'ix_muon_dangky'), NULL, 'ADD INDEX ix_muon_dangky (NgayDangKy)'),
+    IF(EXISTS (SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'phieumuon' AND INDEX_NAME = 'ix_muon_bangiao'), NULL, 'ADD INDEX ix_muon_bangiao (ThoiGianBanGiao)'),
+    IF(EXISTS (SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'phieumuon' AND INDEX_NAME = 'ix_muon_trathucte'), NULL, 'ADD INDEX ix_muon_trathucte (ThoiGianTraThucTe)'));
+SET @sql_chi_muc = IF(@them_chi_muc = '', 'DO 0', CONCAT('ALTER TABLE phieumuon ', @them_chi_muc));
+PREPARE them_chi_muc FROM @sql_chi_muc;
+EXECUTE them_chi_muc;
+DEALLOCATE PREPARE them_chi_muc;
+
+SET @them_chi_muc = CONCAT_WS(', ',
+    IF(EXISTS (SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'phieubaotri' AND INDEX_NAME = 'ix_baotri_ngaybao'), NULL, 'ADD INDEX ix_baotri_ngaybao (NgayBaoCao)'),
+    IF(EXISTS (SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'phieubaotri' AND INDEX_NAME = 'ix_baotri_ngayketthuc'), NULL, 'ADD INDEX ix_baotri_ngayketthuc (NgayHoanThanh)'));
+SET @sql_chi_muc = IF(@them_chi_muc = '', 'DO 0', CONCAT('ALTER TABLE phieubaotri ', @them_chi_muc));
+PREPARE them_chi_muc FROM @sql_chi_muc;
+EXECUTE them_chi_muc;
+DEALLOCATE PREPARE them_chi_muc;
+
 -- Dữ liệu mẫu. Đổi 1 thành 0 để cài đặt chỉ với danh mục và vai trò.
 SET @nap_du_lieu_mau = 1;
 START TRANSACTION;

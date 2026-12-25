@@ -1,0 +1,8 @@
+.report-plot {
+    position: relative;
+    height: 18rem;
+}
+.report-plot [data-chart-fallback] {
+    position: absolute;
+    inset: 1rem auto auto 0;
+}

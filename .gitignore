@@ -1,4 +1,5 @@
 /config/database.local.php
+/vendor/
 /config/database.migration.local.php
 /storage/*
 !/storage/.htaccess

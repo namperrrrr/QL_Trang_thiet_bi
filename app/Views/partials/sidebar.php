@@ -1,7 +1,4 @@
 <?php
-$modules = [
-    ['icon' => 'bi-bar-chart-line', 'label' => 'Báo cáo và thống kê'],
-];
 $dashboardActive = ($page['section'] ?? '') === 'dashboard';
 $usersActive = ($page['section'] ?? '') === 'users';
 $showUsers = $currentUser !== null && $currentUser['MaDinhDanh'] === App\Models\User::ADMIN
@@ -96,15 +93,18 @@ if (App\Core\Auth::canManageEquipment($currentUser)) {
                     </ul>
                 </li>
             <?php endif; ?>
-            <?php foreach ($modules as $module): ?>
+            <?php if ($inventoryReady && App\Core\Auth::canManageEquipment($currentUser)): ?>
                 <li>
-                    <span class="sidebar-link sidebar-link-pending" role="link" aria-disabled="true">
-                        <i class="bi <?= e($module['icon']) ?>" aria-hidden="true"></i>
-                        <span><?= e($module['label']) ?></span>
-                        <span class="visually-hidden"> (chưa triển khai)</span>
-                    </span>
+                    <div class="sidebar-link"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Báo cáo và thống kê</span></div>
+                    <ul class="list-unstyled ms-3 mb-2">
+                        <?php foreach (App\Support\ReportFilters::TITLES as $type => $label): ?>
+                            <?php $activeReport = ($page['section'] ?? '') === 'reports' && $page['type'] === $type; ?>
+                            <li><a class="sidebar-link py-1<?= $activeReport ? ' sidebar-link-current' : '' ?>"
+                                href="<?= e(route_url('reports', ['type' => $type])) ?>" <?= $activeReport ? 'aria-current="page"' : '' ?>><?= e($label) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
                 </li>
-            <?php endforeach; ?>
+            <?php endif; ?>
         </ul>
     </nav>
 </aside>

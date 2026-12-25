@@ -11,9 +11,15 @@ use App\Controllers\LoginController;
 use App\Controllers\LoanController;
 use App\Controllers\MaintenanceController;
 use App\Controllers\ProfileController;
+use App\Controllers\ReportController;
 
 $routes = [
     'dashboard' => ['access' => 'member', 'methods' => ['GET' => [DashboardController::class, 'index']]],
+    'reports' => ['access' => 'equipment-manager', 'methods' => ['GET' => [ReportController::class, 'show']]],
+    'report-charts' => ['access' => 'equipment-manager', 'methods' => ['GET' => static fn () => ReportController::handle('charts')]],
+    'report-xlsx' => ['access' => 'equipment-manager', 'methods' => ['GET' => static fn () => ReportController::handle('xlsx')]],
+    'report-pdf' => ['access' => 'equipment-manager', 'methods' => ['GET' => static fn () => ReportController::handle('pdf')]],
+    'report-print' => ['access' => 'equipment-manager', 'methods' => ['GET' => static fn () => ReportController::handle('print')]],
     'login' => ['access' => 'guest', 'methods' => [
         'GET' => [LoginController::class, 'show'],
         'POST' => [LoginController::class, 'authenticate'],

@@ -10,8 +10,9 @@
     <link rel="stylesheet" href="assets/css/app.css">
     <?php if (($page['layout'] ?? '') === 'dashboard'): ?>
         <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
-        <?php if (($page['section'] ?? '') === 'dashboard'): ?>
+        <?php if (in_array($page['section'] ?? '', ['dashboard', 'reports'], true)): ?>
             <link rel="stylesheet" href="assets/css/inventory.css">
+            <link rel="stylesheet" href="assets/css/reports.css">
             <script src="assets/vendor/chartjs/chart.umd.min.js" defer></script>
             <script src="assets/js/dashboard.js" defer></script>
         <?php elseif (in_array($page['section'] ?? '', ['inventory', 'maintenance'], true)): ?>
